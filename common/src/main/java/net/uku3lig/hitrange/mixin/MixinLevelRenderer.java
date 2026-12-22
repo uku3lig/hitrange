@@ -35,7 +35,7 @@ public class MixinLevelRenderer {
 
         poseStack.pushPose();
         poseStack.translate(HitRange.playerPos);
-        output.submitCustomGeometry(poseStack, CircleRenderer.getCurrentType(state), (entry, vertices) -> CircleRenderer.drawCircle(entry, vertices, state));
+        output.submitCustomGeometry(poseStack, CircleRenderer.getCurrentType(), (entry, vertices) -> CircleRenderer.drawCircle(entry, vertices, state));
         poseStack.popPose();
     }
 }

@@ -1,7 +1,8 @@
 package net.uku3lig.hitrange.config;
 
-import net.minecraft.client.gui.components.tabs.Tab;
+import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import net.uku3lig.hitrange.CircleRenderer;
 import net.uku3lig.hitrange.HitRange;
 import net.uku3lig.ukulib.config.option.*;
@@ -14,8 +15,10 @@ public class HitRangeConfigScreen extends TabbedConfigScreen<HitRangeConfig> {
     }
 
     @Override
-    protected Tab[] getTabs(HitRangeConfig config) {
-        return new Tab[]{new GeneralTab(), new ColorsTab(), new AdvancedTab()};
+    protected void addTabs(MenuTabBar.Builder builder, HitRangeConfig config) {
+        builder.addTab(Component.translatable("hitrange.config.general"), new GeneralTab());
+        builder.addTab(Component.translatable("hitrange.config.colors"), new ColorsTab());
+        builder.addTab(Component.translatable("hitrange.config.advanced"), new AdvancedTab());
     }
 
     @Override
@@ -26,7 +29,7 @@ public class HitRangeConfigScreen extends TabbedConfigScreen<HitRangeConfig> {
 
     private class GeneralTab extends ButtonTab<HitRangeConfig> {
         protected GeneralTab() {
-            super("General", HitRangeConfigScreen.this.manager);
+            super(HitRangeConfigScreen.this.manager);
         }
 
         @Override
@@ -46,7 +49,7 @@ public class HitRangeConfigScreen extends TabbedConfigScreen<HitRangeConfig> {
 
     private class ColorsTab extends ButtonTab<HitRangeConfig> {
         protected ColorsTab() {
-            super("Colors", HitRangeConfigScreen.this.manager);
+            super(HitRangeConfigScreen.this.manager);
         }
 
         @Override
@@ -62,7 +65,7 @@ public class HitRangeConfigScreen extends TabbedConfigScreen<HitRangeConfig> {
 
     private class AdvancedTab extends ButtonTab<HitRangeConfig> {
         protected AdvancedTab() {
-            super("Advanced", HitRangeConfigScreen.this.manager);
+            super(HitRangeConfigScreen.this.manager);
         }
 
         @Override

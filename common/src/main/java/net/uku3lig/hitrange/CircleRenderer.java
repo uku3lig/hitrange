@@ -1,15 +1,14 @@
 package net.uku3lig.hitrange;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -18,7 +17,6 @@ import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.phys.Vec3;
 import net.uku3lig.hitrange.config.HitRangeConfig;
 import net.uku3lig.hitrange.mixin.RenderTypeAccessor;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -26,9 +24,9 @@ import java.util.List;
 import java.util.Locale;
 
 public class CircleRenderer {
-    private static final RenderType LINES = makeType(RenderPipelines.LINES, RenderPipelines.OIT_LINES_TRANSLUCENT, null);
-    private static final RenderType QUADS = makeType(RenderPipelines.DEBUG_QUADS, RenderPipelines.OIT_DEBUG_QUADS, null);
-    private static final Int2ObjectMap<RenderType> PLAYER_TRIANGLE_FANS = new Int2ObjectOpenHashMap<>();
+    private static final RenderType LINES = makeType(RenderPipelines.lines(new RenderPipelines.LinesParameters(LineRenderPipelineVariant.TRANSLUCENT, null)));
+    private static final RenderType QUADS = makeType(RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, null)));
+    private static final RenderType TRIANGLE_FAN = makeType(RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.TRIANGLE_FAN, null)));
 
     private static final List<Angle> angles = new ArrayList<>();
 
@@ -36,12 +34,11 @@ public class CircleRenderer {
         computeAngles(null);
     }
 
-    public static RenderType getCurrentType(AvatarRenderState state) {
+    public static RenderType getCurrentType() {
         return switch (HitRange.getManager().getConfig().getRenderMode()) {
             case LINE -> LINES;
             case THICK -> QUADS;
-            case FILLED ->
-                    PLAYER_TRIANGLE_FANS.computeIfAbsent(state.id, i -> makeType(RenderPipelines.DEBUG_TRIANGLE_FAN, RenderPipelines.OIT_DEBUG_TRIANGLE_FAN, String.valueOf(i)));
+            case FILLED -> TRIANGLE_FAN;
         };
     }
 
@@ -138,14 +135,12 @@ public class CircleRenderer {
         }
     }
 
-    private static RenderType makeType(RenderPipeline pipeline, OitPipelineSet oitPipelineSet, @Nullable String suffix) {
+    private static RenderType makeType(RenderPipeline pipeline) {
         String name = "hitrange_" + pipeline.getClass().getSimpleName().toLowerCase(Locale.ROOT);
-        if (suffix != null) name += "_" + suffix;
 
-        RenderSetup setup = RenderSetup.builder(pipeline)
+        RenderSetup setup = RenderSetup.nonOitBuilder(pipeline)
                 .useLightmap()
                 .useOverlay()
-                .setOitPipelines(oitPipelineSet)
                 .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                 .createRenderSetup();
 

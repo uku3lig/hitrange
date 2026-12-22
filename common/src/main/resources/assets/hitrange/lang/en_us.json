@@ -22,5 +22,8 @@
   "hitrange.mode.thick": "Thick",
   "hitrange.mode.filled": "Filled",
   "hitrange.keybind.toggle": "Toggle HitRange",
-  "hitrange.keybind.toggle.msg": "HitRange toggled"
+  "hitrange.keybind.toggle.msg": "HitRange toggled",
+  "hitrange.config.general": "General",
+  "hitrange.config.colors": "Colors",
+  "hitrange.config.advanced": "Advanced"
 }

@@ -34,7 +34,7 @@ public abstract class MixinLivingEntityRenderer {
         if (playerState.deathTime > 0.0f || playerState.isInvisibleToPlayer || playerState.bedOrientation != null)
             return;
 
-        submitNodeCollector.submitCustomGeometry(matrices, CircleRenderer.getCurrentType(playerState),
+        submitNodeCollector.submitCustomGeometry(matrices, CircleRenderer.getCurrentType(),
                 (entry, vertices) -> CircleRenderer.drawCircle(entry, vertices, playerState));
     }
 }
